@@ -1,0 +1,17 @@
+{
+	"schemaVersion": 1,
+	"id": "nocturne",
+	"version": "${version}",
+	"name": "Nocturne",
+	"description": "Synced song lyrics in 3D, custom skies, PvP styles and a glass HUD.",
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": { "client": ["dev.nocturne.Nocturne"] },
+	"mixins": ["nocturne.mixins.json"],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

@@ -1,0 +1,7 @@
+{
+	"required": true,
+	"package": "dev.nocturne.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": ["SkyRendererMixin", "FogRendererMixin", "HudMixin", "ReloadableResourceManagerMixin"],
+	"injectors": { "defaultRequire": 1 }
+}

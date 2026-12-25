@@ -1,0 +1,13 @@
+# Nocturne
+
+Fabric mod for Minecraft 26.3: synced lyrics in 3D (in front of you or in the sky), 20 animated skies,
+recolored end crystals, totems, obsidian and respawn anchors, a glass top bar, hotbar and menu.
+
+- Needs Fabric Loader 0.19.5+, Fabric API and Java 25.
+- Music needs `playerctl` (Linux). Lyrics come from lrclib.net, which receives title, artist, album and length.
+- **K** opens the menu, **F6** skips the song.
+
+Build: `./gradlew build` (Java 25), the jar lands in `build/libs`.
+In-game test: see the top of `test/fake_player.py`.
+
+Fonts are under the SIL Open Font License (`FONTS-OFL.txt` in the jar).
