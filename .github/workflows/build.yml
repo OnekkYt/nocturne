@@ -39,6 +39,7 @@ jobs:
       - run: |
           $page = 'file:///' + ("$pwd/test/windows/player.html" -replace '\\', '/')
           Start-Process msedge '--no-first-run', '--autoplay-policy=no-user-gesture-required', "--user-data-dir=$env:RUNNER_TEMP/edge", $page
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File test/windows/diag.ps1
           javac -encoding UTF-8 -cp build/classes/java/main -d build/windows-test test/windows/WindowsMediaTest.java
           java "-Dstdout.encoding=UTF-8" -cp "build/windows-test;build/classes/java/main;build/resources/main" dev.nocturne.WindowsMediaTest
 

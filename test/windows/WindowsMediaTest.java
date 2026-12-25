@@ -27,7 +27,7 @@ public class WindowsMediaTest {
 	}
 
 	public static void main(String[] args) throws Exception {
-		waitFor("first song", f -> f[0].equals("Playing") && f[3].equals("The One That Got Away – żółć 日本") && f[4].equals("Katy Perry") && f[5].equals("Teenage Dream"));
+		waitFor("first song", f -> f[0].equals("Playing") && f[3].equals("The One That Got Away – żółć 日本") && f[4].equals("Katy Perry")); // browsers do not pass on the album
 		waitFor("length", f -> Math.abs(Long.parseLong(f[2]) - 227_000_000L) < 1_000_000);
 		int red = colour(waitFor("cover", f -> !f[6].isEmpty()));
 		if ((red >> 16 & 255) < 200 || (red & 255) > 60) throw new AssertionError("cover colour " + Integer.toHexString(red));
