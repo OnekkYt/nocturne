@@ -18,7 +18,7 @@ function Clean($text) { ([string]$text) -replace '[\x00-\x1f]', ' ' }
 function Cover($media) {
 	if (-not $media.Thumbnail) { return '' }
 	$stream = Await ($media.Thumbnail.OpenReadAsync()) ([Windows.Storage.Streams.IRandomAccessStreamWithContentType])
-	$net = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($stream)
+	$net = $asStream.Invoke($null, @($stream)) # a direct call finds no overload for this stream
 	$memory = New-Object System.IO.MemoryStream
 	try {
 		$net.CopyTo($memory)
@@ -35,6 +35,7 @@ try {
 	$asTask = @([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
 		$_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
 	})[0]
+	$asStream = @([System.IO.WindowsRuntimeStreamExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsStreamForRead' -and $_.GetParameters().Count -eq 1 })[0]
 	$manager = Await ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager]::RequestAsync()) ([Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager])
 } catch {
 	$out.WriteLine('fatal ' + (Clean $_))
