@@ -1,0 +1,24 @@
+<!doctype html><title>player</title>
+<script>
+// A pretend player for WindowsMediaTest: a silent song with a title, a cover and working buttons.
+const songs = [["The One That Got Away – żółć 日本", "Katy Perry", "Teenage Dream"], ["Second song", "Nobody Real", "Nothing"]];
+const rate = 8000, seconds = 227, wav = new DataView(new ArrayBuffer(44 + rate * seconds));
+const put = (at, text) => [...text].forEach((c, i) => wav.setUint8(at + i, c.charCodeAt(0)));
+put(0, "RIFF"); wav.setUint32(4, 36 + rate * seconds, true); put(8, "WAVEfmt "); wav.setUint32(16, 16, true);
+wav.setUint16(20, 1, true); wav.setUint16(22, 1, true); wav.setUint32(24, rate, true); wav.setUint32(28, rate, true);
+wav.setUint16(32, 1, true); wav.setUint16(34, 8, true); put(36, "data"); wav.setUint32(40, rate * seconds, true);
+for (let i = 44; i < wav.byteLength; i++) wav.setUint8(i, 128 + (i % 40 < 20 ? 3 : -3));
+const audio = new Audio(URL.createObjectURL(new Blob([wav], {type: "audio/wav"})));
+let song = 0;
+function show() {
+	const c = document.createElement("canvas"); c.width = c.height = 256;
+	const g = c.getContext("2d"); g.fillStyle = song ? "#00f" : "#f00"; g.fillRect(0, 0, 256, 256);
+	const [title, artist, album] = songs[song];
+	navigator.mediaSession.metadata = new MediaMetadata({title, artist, album, artwork: [{src: c.toDataURL(), sizes: "256x256", type: "image/png"}]});
+}
+navigator.mediaSession.setActionHandler("play", () => audio.play());
+navigator.mediaSession.setActionHandler("pause", () => audio.pause());
+navigator.mediaSession.setActionHandler("nexttrack", () => { song = 1; show(); audio.currentTime = 0; audio.play(); });
+navigator.mediaSession.setActionHandler("previoustrack", () => { song = 0; show(); audio.currentTime = 0; audio.play(); });
+show(); audio.currentTime = 30; audio.play();
+</script>

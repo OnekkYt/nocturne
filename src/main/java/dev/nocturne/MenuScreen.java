@@ -296,8 +296,8 @@ public class MenuScreen extends Screen {
 		Music.Track track = Music.track;
 		float x = 12, w = 146;
 		if (track == null) {
-			Ui.text(g, Music.playerctlMissing ? "playerctl is not installed" : "Nothing is playing", x, 40, 10, WHITE);
-			Ui.text(g, Music.playerctlMissing ? "The mod needs it to see your music." : "Start a song in Spotify.", x, 54, 7, SOFT);
+			Ui.text(g, Music.unavailable ? WindowsMedia.WINDOWS ? "Cannot read your music" : "playerctl is not installed" : "Nothing is playing", x, 40, 10, WHITE);
+			Ui.text(g, Music.unavailable ? WindowsMedia.WINDOWS ? "This needs Windows 10 (1809) or newer." : "The mod needs it to see your music." : "Start a song in Spotify.", x, 54, 7, SOFT);
 			return;
 		}
 		float turn = (Music.position() % 6000) / 6000F * Mth.TWO_PI, cx = x + 88, cy = 78;
@@ -631,8 +631,8 @@ public class MenuScreen extends Screen {
 			"",
 			"Inspired by ValenceMod. All code and skies here were made from scratch.",
 			"",
-			"Your music is read with playerctl, so any Linux player that supports",
-			"MPRIS works: Spotify, browsers, VLC and more.",
+			"Works with Spotify, browsers and other players that show up in the",
+			"media controls of Windows, or in playerctl on Linux.",
 			"",
 			"Lyrics come from lrclib.net. The song's title, artist, album and length",
 			"are sent there to find them. Covers load from your player's own link.",

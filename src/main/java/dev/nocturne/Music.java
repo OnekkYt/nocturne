@@ -13,18 +13,19 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
 
-/** What is playing right now, read from any desktop player through playerctl. */
+/** What is playing right now, read from any desktop player through playerctl or, on Windows, WindowsMedia. */
 public final class Music {
 	public static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10))
 		.followRedirects(HttpClient.Redirect.NORMAL)
 		.executor(Executors.newCachedThreadPool(Thread.ofPlatform().daemon().name("nocturne-http-", 0).factory())).build();
 	private static final ExecutorService WORK = Executors.newFixedThreadPool(2, Thread.ofPlatform().daemon().name("nocturne-work-", 0).factory());
-	private static final String SEP = "\u001f";
+	static final String SEP = "\u001f";
 
 	public enum Sync { LOADING, SYNCED, NONE, OFFLINE }
 
@@ -43,7 +44,7 @@ public final class Music {
 	public static volatile boolean hasArt;
 	/** System.nanoTime() of the last song change. */
 	public static volatile long changedAt;
-	public static volatile boolean playerctlMissing;
+	public static volatile boolean unavailable;
 
 	private static volatile long basePos, baseNanos;
 	/** Set by the self test so it never touches the real player. */
@@ -71,8 +72,8 @@ public final class Music {
 				} catch (InterruptedException e) {
 					return;
 				} catch (java.io.IOException e) {
-					if (!playerctlMissing) Nocturne.LOG.warn("playerctl could not be started, music is off", e);
-					playerctlMissing = true;
+					if (!unavailable) Nocturne.LOG.warn("The music player cannot be read, music is off", e);
+					unavailable = true;
 					sleepQuietly(30_000);
 				} catch (Exception e) {
 					Nocturne.LOG.warn("Reading the music player failed", e);
@@ -108,9 +109,9 @@ public final class Music {
 
 	private static synchronized void poll() throws Exception {
 		long before = System.nanoTime();
-		String out = playerctl("metadata", "--format",
+		String out = WindowsMedia.WINDOWS ? WindowsMedia.send("metadata") : playerctl("metadata", "--format",
 			String.join(SEP, "{{status}}", "{{position}}", "{{mpris:length}}", "{{title}}", "{{artist}}", "{{album}}", "{{mpris:artUrl}}"));
-		playerctlMissing = false;
+		unavailable = false;
 		String[] f = out.split(SEP, -1);
 		if (paused) return;
 		if (f.length < 7 || f[3].isBlank()) {
@@ -180,6 +181,8 @@ public final class Music {
 				try (InputStream in = HTTP.send(request, HttpResponse.BodyHandlers.ofInputStream()).body()) {
 					bytes = in.readNBytes(8 << 20);
 				}
+			} else if ("data".equals(uri.getScheme())) {
+				bytes = Base64.getDecoder().decode(t.artUrl.substring(t.artUrl.indexOf(',') + 1));
 			} else if ("file".equals(uri.getScheme())) {
 				bytes = Files.readAllBytes(Path.of(uri));
 			} else {
@@ -196,7 +199,7 @@ public final class Music {
 			g.dispose();
 			newArt = out;
 		} catch (Exception e) {
-			Nocturne.LOG.debug("No album cover for {}", t.artUrl, e);
+			Nocturne.LOG.debug("No album cover for {}", t.title, e);
 		}
 	}
 
@@ -204,7 +207,8 @@ public final class Music {
 	public static void control(String command) {
 		WORK.execute(() -> {
 			try {
-				playerctl(command);
+				if (WindowsMedia.WINDOWS) WindowsMedia.send(command);
+				else playerctl(command);
 				if (!paused) poll();
 			} catch (Exception e) {
 				Nocturne.LOG.warn("Player command {} failed", command, e);

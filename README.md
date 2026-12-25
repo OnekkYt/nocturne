@@ -10,7 +10,8 @@ recolored end crystals, totems, obsidian and respawn anchors, a glass top bar, h
 | ![Overview page with the current song](docs/menu.webp) | ![Skies page with previews](docs/skies.webp) | ![End crystal styles](docs/styles.webp) |
 
 - Needs Fabric Loader 0.19.5+, Fabric API and Java 25.
-- Music needs `playerctl` (Linux). Lyrics come from lrclib.net, which receives title, artist, album and length.
+- Windows 10 (1809) or newer: music works without installing anything else. Linux: install `playerctl`.
+- Lyrics come from lrclib.net, which receives title, artist, album and length.
 - **K** opens the menu, **F6** skips the song.
 
 **Download:** get the jar from [Releases](https://github.com/OnekkYt/nocturne/releases/latest) and put it in your mods folder with Fabric API.
