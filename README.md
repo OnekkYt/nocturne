@@ -7,6 +7,8 @@ recolored end crystals, totems, obsidian and respawn anchors, a glass top bar, h
 - Music needs `playerctl` (Linux). Lyrics come from lrclib.net, which receives title, artist, album and length.
 - **K** opens the menu, **F6** skips the song.
 
+**Download:** get the jar from [Releases](https://github.com/OnekkYt/nocturne/releases/latest) and put it in your mods folder with Fabric API.
+
 Build: `./gradlew build` (Java 25), the jar lands in `build/libs`.
 In-game test: see the top of `test/fake_player.py`.
 
